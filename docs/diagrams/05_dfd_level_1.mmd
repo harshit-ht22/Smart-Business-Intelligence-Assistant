@@ -1,0 +1,14 @@
+flowchart TD
+    U(["User"]) -->|"Query / Filters"| P1(("1.0\nScope & Intent\nClassifier"))
+    P1 -->|"Rejected / Clarification"| U
+    P1 -->|"Validated Intent + Params"| P2(("2.0\nService Router\n& Analytical Engines"))
+
+    D1[("SQLite DB\n(Read-Only)")] <-->|"Validated SELECT via SQLSafetyValidator"| P2
+    D2[("Keras LSTM & 1D-CNN\nArtifacts")] -->|"Model Weights & Thresholds"| P2
+    D3[("ChromaDB Index\n(62 Chunks)")] <-->|"Semantic Top-K Citations"| P2
+
+    P2 -->|"Typed Facts, Estimates, Citations"| P3(("3.0\nEvidence Builder\n& Recommendations"))
+    P3 -->|"Budgeted Prompt"| P4(("4.0\nGemini Narrative\nGenerator"))
+    P4 -->|"Draft JSON"| P5(("5.0\nResponseValidator\n& Fallback"))
+    P3 -->|"Reference Ground Truth"| P5
+    P5 -->|"Verified Response / Sanitized Fallback"| U

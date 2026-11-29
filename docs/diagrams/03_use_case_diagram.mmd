@@ -1,0 +1,19 @@
+flowchart LR
+    BU(["Business User / Manager"])
+    EV(["Evaluator / Academic Reviewer"])
+
+    subgraph SmartBI["SmartBI Application (10 Dashboard Views & CLI)"]
+        UC1(["Inspect Executive KPIs & Filter Slices"])
+        UC2(["Ask Natural-Language Questions (Copilot / SQL)"])
+        UC3(["Explore Multi-Tab Business Analytics"])
+        UC4(["Compare Monthly Forecasts (Seasonal Naive vs LSTM)"])
+        UC5(["Scan Historical Anomaly Candidates (1D-CNN vs Z-Score)"])
+        UC6(["Investigate Anomaly & Period Drivers (SQL Drill-Down)"])
+        UC7(["Search Business KPI Knowledge Base (RAG)"])
+        UC8(["Inspect Read-Only Tables & Masked CSV Export"])
+        UC9(["Audit Model Benchmarks & System Health"])
+        UC10(["Verify Database, Security & Reproducibility"])
+    end
+
+    BU --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8
+    EV --> UC9 & UC10

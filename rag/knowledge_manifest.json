@@ -1,0 +1,786 @@
+{
+  "total_documents": 36,
+  "categories": {
+    "anomaly_detection": 7,
+    "business_analytics": 8,
+    "business_kpi_definitions": 8,
+    "forecasting": 6,
+    "investigation_guidelines": 7
+  },
+  "documents": [
+    {
+      "document_id": "anomaly_rolling_zscore",
+      "title": "Statistical Anomaly Detection and Rolling Z-Score Baseline",
+      "category": "anomaly_detection",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/anomaly_detection/anomaly_01_statistical_rolling_zscore.md",
+      "description": "Causal rolling Z-score formulation, target exclusion rule, and zero-variance safeguards.",
+      "version": "1.0",
+      "content_hash": "36d9daf10e80940a89c7efeab1dca317ac7eeea5cc235eac26f38272fa9d7ea2",
+      "word_count": 106,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "rolling_zscore"
+      ],
+      "limitations": "Mean and standard deviation are sensitive to recent historical spikes inside the trailing window."
+    },
+    {
+      "document_id": "anomaly_robust_and_seasonal_zscore",
+      "title": "Robust Median/MAD and Weekday Deseasonalized Z-Score Baselines",
+      "category": "anomaly_detection",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/anomaly_detection/anomaly_02_robust_and_seasonal_zscore.md",
+      "description": "How median/MAD and weekday median deseasonalization prevent false alarms and achieve highest test F1.",
+      "version": "1.0",
+      "content_hash": "89e1a14308cbbcb2c664bbb26d6c5603ca4aff756ddbad9197d78135d92a9d8a",
+      "word_count": 112,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "robust_rolling_zscore",
+        "seasonal_residual_zscore"
+      ],
+      "limitations": "High frequency of zero-sales days can yield zero MAD over short windows requiring mean-AD fallback."
+    },
+    {
+      "document_id": "anomaly_cnn_autoencoder",
+      "title": "Undercomplete 1D-CNN Autoencoder Architecture and Training",
+      "category": "anomaly_detection",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/anomaly_detection/anomaly_03_cnn_autoencoder_architecture.md",
+      "description": "Undercomplete (14 -> 7 -> 14) Conv1D Autoencoder design, parameter count, and causal scoring.",
+      "version": "1.0",
+      "content_hash": "efd7927560f27e73d06f66b99d4c0af5c4d40645b0a41c6a306e3a7ca7f5a190",
+      "word_count": 92,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "cnn_autoencoder",
+        "reconstruction_error"
+      ],
+      "limitations": "Trained on unlabelled 2014-2015 history which may contain unknown natural historical anomalies."
+    },
+    {
+      "document_id": "anomaly_reconstruction_and_thresholds",
+      "title": "Causal Reconstruction Error, Threshold Calibration, and Severity Tiers",
+      "category": "anomaly_detection",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/anomaly_detection/anomaly_04_threshold_calibration_and_severity.md",
+      "description": "Endpoint reconstruction error formula, validation-only threshold freezing, and score-based severity.",
+      "version": "1.0",
+      "content_hash": "8a96364deb06f6fb5410abdc49c372ed7946e5fcb0ed66a5c194f9bb5d6a5372",
+      "word_count": 105,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "cnn_autoencoder",
+        "threshold_calibration"
+      ],
+      "limitations": "Severity labels (low/medium/high) indicate score-to-threshold ratios, not verified financial impact."
+    },
+    {
+      "document_id": "anomaly_precision_recall_f1",
+      "title": "Precision, Recall, F1-Score, ROC-AUC, and PR-AUC Explained",
+      "category": "anomaly_detection",
+      "source_type": "business_knowledge",
+      "source_path": "rag/knowledge_base/anomaly_detection/anomaly_05_precision_recall_f1_metrics.md",
+      "description": "Classification definitions, imbalanced anomaly interpretation, and why PR-AUC complements ROC-AUC.",
+      "version": "1.0",
+      "content_hash": "b53ad24f3e641920fc325f4a76e3d446b427f3385c242e20515bdaccf45b4c58",
+      "word_count": 106,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "precision",
+        "recall",
+        "f1",
+        "roc_auc",
+        "pr_auc"
+      ],
+      "limitations": "Under strong class imbalance (~8% anomalies), overall accuracy misleads; examine PR-AUC and FPR."
+    },
+    {
+      "document_id": "anomaly_synthetic_evaluation_limits",
+      "title": "Synthetic Anomaly Evaluation Strategy and Ground-Truth Limitations",
+      "category": "anomaly_detection",
+      "source_type": "model_limitations",
+      "source_path": "rag/knowledge_base/anomaly_detection/anomaly_06_synthetic_anomaly_evaluation.md",
+      "description": "Independent seeded test scenarios, negative-drop difficulty near zero days, and why synthetic accuracy is not proven real-world accuracy.",
+      "version": "1.0",
+      "content_hash": "139f4495aae59403925909657491fb642ffffd1dae79dfa3b1658552d0c28223",
+      "word_count": 99,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "synthetic_anomalies"
+      ],
+      "limitations": "Synthetic benchmark scores apply solely to artificial test perturbations; unlabelled days may contain unknown real anomalies."
+    },
+    {
+      "document_id": "anomaly_false_positives_and_candidates",
+      "title": "Interpreting False Positives and Potential Historical Anomalies",
+      "category": "anomaly_detection",
+      "source_type": "model_limitations",
+      "source_path": "rag/knowledge_base/anomaly_detection/anomaly_07_false_positives_and_potential_candidates.md",
+      "description": "Why static CNN scaling yields higher false positives under revenue growth and how historical flags must be treated.",
+      "version": "1.0",
+      "content_hash": "77654b3a849cc1daed61b5f7c9e9b89ce45552e37054979536439efd200dcd08",
+      "word_count": 103,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "cnn_autoencoder",
+        "robust_rolling_zscore"
+      ],
+      "limitations": "Historical detections like 2014-03-18 ($28,106.72) are unverified candidates, never confirmed errors or fraud."
+    },
+    {
+      "document_id": "analytics_product_categories",
+      "title": "Product Category Performance and Margin Comparison",
+      "category": "business_analytics",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_analytics/analytics_01_product_category_performance.md",
+      "description": "Revenue, profit margin behavior, and verified Superstore totals across the three product categories.",
+      "version": "1.0",
+      "content_hash": "b39bb682233a5f5e10a51a3e3dcc144f9619d7f03beb4153bdab1f46be815d6a",
+      "word_count": 102,
+      "kpis": [
+        "total_revenue",
+        "total_profit",
+        "profit_margin_pct"
+      ],
+      "tables": [
+        "products",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Category totals aggregate diverse sub-categories; high furniture revenue hides Tables losses."
+    },
+    {
+      "document_id": "analytics_subcategory_performance",
+      "title": "Sub-Category Performance and Loss-Making Segments",
+      "category": "business_analytics",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_analytics/analytics_02_subcategory_performance.md",
+      "description": "Granular sub-category profitability and verified negative-profit Superstore sub-categories.",
+      "version": "1.0",
+      "content_hash": "d719624c61709376289c265e53a0c5263ed00d328f162434b6ecefa88d3682c4",
+      "word_count": 97,
+      "kpis": [
+        "total_revenue",
+        "total_profit",
+        "profit_margin_pct"
+      ],
+      "tables": [
+        "products",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Aggregated sub-category losses require checking discount rates and regional pricing before SKU removal."
+    },
+    {
+      "document_id": "analytics_regional_performance",
+      "title": "Regional and Geographic Sales Analysis",
+      "category": "business_analytics",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_analytics/analytics_03_regional_and_geographic_analysis.md",
+      "description": "Regional benchmarks across West, East, Central, and South plus city-key disambiguation rules.",
+      "version": "1.0",
+      "content_hash": "9a828faa86036b9ecd7ed3b3003dc19c0c00a7f3749cf5020683f0b304e1f77b",
+      "word_count": 119,
+      "kpis": [
+        "total_revenue",
+        "total_profit",
+        "profit_margin_pct"
+      ],
+      "tables": [
+        "locations",
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "City analysis must group by composite (city, state, region) to prevent merging identically named US cities."
+    },
+    {
+      "document_id": "analytics_customer_segments",
+      "title": "Customer Segment Performance and Purchasing Behavior",
+      "category": "business_analytics",
+      "source_type": "business_knowledge",
+      "source_path": "rag/knowledge_base/business_analytics/analytics_04_customer_segment_analysis.md",
+      "description": "Segment comparison across Consumer, Corporate, and Home Office buyers plus retention metrics.",
+      "version": "1.0",
+      "content_hash": "ceb4ea0bfc816587c04a621fd23065072a74fb1b5f593a5f2423d897ee3c62b7",
+      "word_count": 104,
+      "kpis": [
+        "unique_customers",
+        "repeat_customers",
+        "average_order_value"
+      ],
+      "tables": [
+        "customers",
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Repeat rate over a 4-year horizon naturally approaches 98.49% and should be evaluated per filter window."
+    },
+    {
+      "document_id": "analytics_top_and_loss_products",
+      "title": "Top-Performing vs Loss-Making Products and ID Grouping",
+      "category": "business_analytics",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_analytics/analytics_05_top_and_loss_making_products.md",
+      "description": "Product ranking methodology, negative-profit SKU tracking, and canonical product_id grouping.",
+      "version": "1.0",
+      "content_hash": "94590a3ad391eec128fa887e861a745b3f732e8d6dd92c968cb5ffb940c09e92",
+      "word_count": 91,
+      "kpis": [
+        "total_revenue",
+        "total_profit",
+        "profit_margin_pct"
+      ],
+      "tables": [
+        "products",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "32 product_id keys map to multiple product_name strings in raw CSV lines."
+    },
+    {
+      "document_id": "analytics_discount_vs_profitability",
+      "title": "Discount Tiers vs Profitability Correlation Analysis",
+      "category": "business_analytics",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/business_analytics/analytics_06_discount_vs_profitability.md",
+      "description": "Grouping line items by discount bands to observe margin erosion while avoiding causal overclaims.",
+      "version": "1.0",
+      "content_hash": "be357e090d6acadbe4b2927b7ea9370d2021a262cdfce22cbb88b25c71fa07ce",
+      "word_count": 88,
+      "kpis": [
+        "avg_discount",
+        "profit_margin_pct",
+        "total_profit"
+      ],
+      "tables": [
+        "order_items",
+        "products"
+      ],
+      "methods": [],
+      "limitations": "Discount band profitability reports descriptive observational correlation, not proven causal effect."
+    },
+    {
+      "document_id": "analytics_revenue_concentration",
+      "title": "Revenue Concentration and Customer/Product Dependency",
+      "category": "business_analytics",
+      "source_type": "business_knowledge",
+      "source_path": "rag/knowledge_base/business_analytics/analytics_07_revenue_concentration_pareto.md",
+      "description": "Evaluating Pareto concentration across top customers, products, and geographic markets.",
+      "version": "1.0",
+      "content_hash": "6843c39e6635dde780afdf02a86d696143f91bdbafccacf899ed3122fd3bd3f2",
+      "word_count": 101,
+      "kpis": [
+        "total_revenue",
+        "unique_customers",
+        "unique_products"
+      ],
+      "tables": [
+        "customers",
+        "products",
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Concentration ratios depend on filter timeframe; high single-customer reliance creates volatility risk."
+    },
+    {
+      "document_id": "analytics_seasonal_calendar_effects",
+      "title": "Monthly Q4 Seasonality, Weekday Skew, and Zero-Sales Days",
+      "category": "business_analytics",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_analytics/analytics_08_seasonal_patterns_and_calendar_effects.md",
+      "description": "Documented annual Q4 sales surges, Wednesday operational lows, and 221 zero-order days in Superstore.",
+      "version": "1.0",
+      "content_hash": "09d906a577bcd78b85d48e46e3ad6992f44bb77492094382b6ed0b9d6af4d940",
+      "word_count": 105,
+      "kpis": [
+        "total_revenue"
+      ],
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Zero-transaction days are non-order calendar days; ignoring weekday cycles inflates false-alarm rates."
+    },
+    {
+      "document_id": "kpi_revenue_and_profit",
+      "title": "Total Revenue and Net Profit Definitions",
+      "category": "business_kpi_definitions",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_kpi_definitions/kpi_01_revenue_and_profit.md",
+      "description": "Definitions, SQL formulas, and verified Superstore totals for Revenue and Profit.",
+      "version": "1.0",
+      "content_hash": "e29eb1fbc6bc845c0c817eb0bf7a74a1c9b8f5ed2f422d963430b2f34503c1bf",
+      "word_count": 133,
+      "kpis": [
+        "total_revenue",
+        "total_profit"
+      ],
+      "tables": [
+        "order_items",
+        "orders"
+      ],
+      "methods": [],
+      "limitations": "Profit is measured at line-item level in order_items without unrecorded overhead costs."
+    },
+    {
+      "document_id": "kpi_profit_margin",
+      "title": "Profit Margin Percentage and Zero-Denominator Handling",
+      "category": "business_kpi_definitions",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_kpi_definitions/kpi_02_profit_margin.md",
+      "description": "Formula, interpretation, zero-revenue guard, and Superstore margin benchmark.",
+      "version": "1.0",
+      "content_hash": "ed4c010b4a6c9b551d4d33a365cb5e6e257b17a6ba4d178f67c9e16e1cbe5316",
+      "word_count": 148,
+      "kpis": [
+        "profit_margin_pct"
+      ],
+      "tables": [
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Margin percentage reflects recorded transaction profit divided by sales; zero-revenue filters return 0.0."
+    },
+    {
+      "document_id": "kpi_average_order_value",
+      "title": "Average Order Value (AOV) Calculation and Granularity",
+      "category": "business_kpi_definitions",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_kpi_definitions/kpi_03_average_order_value.md",
+      "description": "Distinct-order AOV definition vs line-item pitfalls in relational schemas.",
+      "version": "1.0",
+      "content_hash": "85627c91d3b7ffd82d78280abcf2a8e6c2ceeeefd400672e36b035e262836b3e",
+      "word_count": 111,
+      "kpis": [
+        "average_order_value",
+        "unique_orders"
+      ],
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Dividing revenue by line-item rows instead of distinct order_id severely understates AOV."
+    },
+    {
+      "document_id": "kpi_orders_customers_quantity",
+      "title": "Order Count, Customer Count, Repeat Customers, and Quantity Sold",
+      "category": "business_kpi_definitions",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_kpi_definitions/kpi_04_order_customer_quantity.md",
+      "description": "Exact counting definitions for orders, unique customers, repeat buyers, and unit quantities.",
+      "version": "1.0",
+      "content_hash": "f92aba87c40fcc01babd40e2c17f800abbbe60d6e847c88e0532862de633cfed",
+      "word_count": 138,
+      "kpis": [
+        "unique_orders",
+        "unique_customers",
+        "repeat_customers",
+        "total_quantity"
+      ],
+      "tables": [
+        "customers",
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Joining orders to order_items without DISTINCT inflates order and customer counts."
+    },
+    {
+      "document_id": "kpi_average_discount",
+      "title": "Discount Rate Definition and Margin Impact Basics",
+      "category": "business_kpi_definitions",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_kpi_definitions/kpi_05_average_discount.md",
+      "description": "Line-item discount representation, verified average discount, and interpretation caveats.",
+      "version": "1.0",
+      "content_hash": "2e4b7dc468c45d2ca164cf241159c9a4b8c64d7b01fe468fa298e873f58387b3",
+      "word_count": 108,
+      "kpis": [
+        "avg_discount",
+        "profit_margin_pct"
+      ],
+      "tables": [
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Average discount reflects simple line-item mean; tier profitability shows descriptive correlation rather than causation."
+    },
+    {
+      "document_id": "kpi_revenue_and_period_growth",
+      "title": "Revenue Growth Rate Formula and Period Comparisons",
+      "category": "business_kpi_definitions",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_kpi_definitions/kpi_06_revenue_and_period_growth.md",
+      "description": "Percentage growth computation, missing baseline guards, and verified annual Superstore growth.",
+      "version": "1.0",
+      "content_hash": "85cc2a1e550c61e0571e7c6a4e8d6b70088695fd9bf283734a16654a6a80c21a",
+      "word_count": 115,
+      "kpis": [
+        "revenue_growth_pct",
+        "total_revenue"
+      ],
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Growth rate returns None when the prior comparison period is missing or has zero revenue."
+    },
+    {
+      "document_id": "kpi_yoy_vs_mom_growth",
+      "title": "Year-over-Year (YoY) vs Month-over-Month (MoM) Growth",
+      "category": "business_kpi_definitions",
+      "source_type": "business_knowledge",
+      "source_path": "rag/knowledge_base/business_kpi_definitions/kpi_07_yoy_vs_mom_growth.md",
+      "description": "When to interpret MoM short-term shifts versus YoY seasonally aligned growth.",
+      "version": "1.0",
+      "content_hash": "5cb863840685977c4e14478d6ac2db7b8469ffa68b63ccd67a6789453bc7712d",
+      "word_count": 117,
+      "kpis": [
+        "yoy_growth_pct",
+        "mom_growth_pct",
+        "qoq_growth_pct"
+      ],
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "MoM comparisons across Q4-to-Q1 transitions strongly reflect seasonal retail cycles rather than operational collapse."
+    },
+    {
+      "document_id": "kpi_database_schema_sources",
+      "title": "Normalized Database Tables and KPI Join Paths",
+      "category": "business_kpi_definitions",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/business_kpi_definitions/kpi_08_database_schema_kpi_sources.md",
+      "description": "Exact 5-table SQLite schema structure, foreign key paths, and read-only enforcement.",
+      "version": "1.0",
+      "content_hash": "e7750280f47a6835b2fb2c1d4bf7be2a310a58eb08aca3f9ba9adb7220aac129",
+      "word_count": 143,
+      "kpis": [
+        "total_revenue",
+        "total_profit",
+        "unique_orders",
+        "unique_customers"
+      ],
+      "tables": [
+        "customers",
+        "locations",
+        "products",
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "All analytical SQL queries must pass SQLSafetyValidator and execute against read-only SQLite."
+    },
+    {
+      "document_id": "forecast_time_series_prep",
+      "title": "Chronological Time-Series Preparation and Scaling Rules",
+      "category": "forecasting",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/forecasting/forecast_01_time_series_preparation.md",
+      "description": "Leakage-free daily/weekly/monthly preparation, bisection extraction, and train-only MinMax scaling.",
+      "version": "1.0",
+      "content_hash": "3cc2481894d2cc24cad425fdb545b5bd7819bc925c344082531e2559132a67c8",
+      "word_count": 100,
+      "kpis": [
+        "total_revenue",
+        "total_profit"
+      ],
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "methods": [
+        "chronological_split",
+        "causal_lags",
+        "minmax_scaler"
+      ],
+      "limitations": "Monthly series has only n=48 observations; daily queries >1,000 rows require date-range bisection."
+    },
+    {
+      "document_id": "forecast_lstm_model",
+      "title": "Compact Univariate LSTM Forecasting Architecture and Behavior",
+      "category": "forecasting",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/forecasting/forecast_02_lstm_forecasting.md",
+      "description": "Compact LSTM(8) design, lookback selection, and observed performance on Superstore monthly data.",
+      "version": "1.0",
+      "content_hash": "a0d0f31f6d9634dcd3a7f27ac4d4b454762b0e6830a3034de89dc8e4a28a7003",
+      "word_count": 117,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "lstm",
+        "adam",
+        "early_stopping"
+      ],
+      "limitations": "With n=24 training months (18 windows at lookback=6), LSTM over-smooths Q4 holiday spikes."
+    },
+    {
+      "document_id": "forecast_seasonal_naive_baselines",
+      "title": "Seasonal Naive vs Statistical Baselines vs LSTM Comparison",
+      "category": "forecasting",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/forecasting/forecast_03_seasonal_naive_and_baselines.md",
+      "description": "Comparison of six causal forecasting baselines and why Seasonal Naive wins on small seasonal retail series.",
+      "version": "1.0",
+      "content_hash": "fe826b0dfe02caf6a2e121e1f9b0ce77f5a38300bec443652cb9a148a5bb76a2",
+      "word_count": 119,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "seasonal_naive",
+        "naive",
+        "moving_average",
+        "simple_exponential_smoothing",
+        "linear_regression",
+        "lstm"
+      ],
+      "limitations": "Pure seasonal_naive repeats y[t-12] without adding year-over-year upward growth trend."
+    },
+    {
+      "document_id": "forecast_error_metrics",
+      "title": "MAE, RMSE, sMAPE, and Safe MAPE Metric Interpretation",
+      "category": "forecasting",
+      "source_type": "business_knowledge",
+      "source_path": "rag/knowledge_base/forecasting/forecast_04_mae_rmse_smape_interpretation.md",
+      "description": "Definitions, mathematical formulas, zero-denominator rules, and avoiding fake accuracy percentages.",
+      "version": "1.0",
+      "content_hash": "193e9a29f6136c99b3d63abe75abb3890b16f64d663cba02e4c25f492180ff27",
+      "word_count": 124,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "mae",
+        "rmse",
+        "smape",
+        "mape"
+      ],
+      "limitations": "Never report (100 - MAPE) as classification accuracy; regression errors measure dollar/relative spread."
+    },
+    {
+      "document_id": "forecast_evaluation_protocols",
+      "title": "Rolling One-Step vs Fixed-Origin Recursive Evaluation Protocols",
+      "category": "forecasting",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/forecasting/forecast_05_rolling_vs_recursive_protocols.md",
+      "description": "Difference between rolling single-step forecasting and recursive multi-step rollouts without future leakage.",
+      "version": "1.0",
+      "content_hash": "c9dcfbe2bcc4e613171bb8e80e41bdb5d0bec6f45610bb663be5c6ff39322d77",
+      "word_count": 118,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "rolling_one_step",
+        "fixed_recursive_3m"
+      ],
+      "limitations": "Multi-step recursive forecasts accumulate compounding error across horizon steps."
+    },
+    {
+      "document_id": "forecast_limitations_and_projections",
+      "title": "Historical vs Future Projections and Small-Dataset Limitations",
+      "category": "forecasting",
+      "source_type": "model_limitations",
+      "source_path": "rag/knowledge_base/forecasting/forecast_06_forecasting_limitations_and_projections.md",
+      "description": "Interpreting 2018-01..2018-06 hypothetical outputs safely without calibrated prediction intervals.",
+      "version": "1.0",
+      "content_hash": "361cc2661020d9ec84d8f6d3917b67ce4d8694b461a006a94dba2217821cbdce",
+      "word_count": 96,
+      "kpis": [],
+      "tables": [],
+      "methods": [
+        "forecasting_service",
+        "seasonal_naive",
+        "lstm"
+      ],
+      "limitations": "Post-2017-12 forecasts are hypothetical historical projections without calibrated confidence intervals."
+    },
+    {
+      "document_id": "investigate_revenue_drops",
+      "title": "Investigating Sudden Revenue Drops Step-by-Step",
+      "category": "investigation_guidelines",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/investigation_guidelines/investigate_01_revenue_drops.md",
+      "description": "Validated SQL drill-down workflow for sudden sales declines without guessing root causes.",
+      "version": "1.0",
+      "content_hash": "07ce4007cce921d5ce48d7b02f250615c04d4091d327c20b1d18feb412299df9",
+      "word_count": 107,
+      "kpis": [
+        "total_revenue",
+        "unique_orders",
+        "average_order_value"
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "locations",
+        "products"
+      ],
+      "methods": [],
+      "limitations": "Daily revenue drops may reflect zero-order weekdays or calendar effects rather than customer churn."
+    },
+    {
+      "document_id": "investigate_sales_spikes",
+      "title": "Investigating Unusual Sales Spikes Safely",
+      "category": "investigation_guidelines",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/investigation_guidelines/investigate_02_sales_spikes.md",
+      "description": "Auditing sudden daily/monthly sales peaks across orders, customers, and Technology SKUs without assuming error.",
+      "version": "1.0",
+      "content_hash": "ca90d69edaf8505d4186ec972eeca0849d75979bcc95a068d52508aaa91bf20d",
+      "word_count": 106,
+      "kpis": [
+        "total_revenue",
+        "average_order_value",
+        "unique_orders"
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "customers",
+        "products",
+        "locations"
+      ],
+      "methods": [],
+      "limitations": "Large historical peaks such as 2014-03-18 ($28,106.72) may be legitimate enterprise orders, not fraud."
+    },
+    {
+      "document_id": "investigate_low_profit_margins",
+      "title": "Investigating Low Profit Margins Despite High Revenue",
+      "category": "investigation_guidelines",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/investigation_guidelines/investigate_03_low_profit_margins.md",
+      "description": "Diagnosing why high revenue periods or segments generate weak or negative net profit.",
+      "version": "1.0",
+      "content_hash": "5fef8cef9cd9f6267bab34073f95ab9642ece53b95872271a03460c12e6ac6eb",
+      "word_count": 90,
+      "kpis": [
+        "profit_margin_pct",
+        "total_profit",
+        "total_revenue",
+        "avg_discount"
+      ],
+      "tables": [
+        "order_items",
+        "products",
+        "locations"
+      ],
+      "methods": [],
+      "limitations": "Margin diagnosis must examine discount bands and sub-category mix simultaneously."
+    },
+    {
+      "document_id": "investigate_excessive_discounts",
+      "title": "Investigating Excessive Discounts and Margin Leakage",
+      "category": "investigation_guidelines",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/investigation_guidelines/investigate_04_excessive_discounts.md",
+      "description": "SQL audit procedure for heavy discounting (>20%-80%) by category, state, and SKU.",
+      "version": "1.0",
+      "content_hash": "35aba777640aed110e8076a1618fb9b6f38fdbd8ccf6c1d7e6a239c31a743ce0",
+      "word_count": 96,
+      "kpis": [
+        "avg_discount",
+        "profit_margin_pct",
+        "total_profit"
+      ],
+      "tables": [
+        "order_items",
+        "products",
+        "locations",
+        "orders"
+      ],
+      "methods": [],
+      "limitations": "Historical correlations cannot prove discount elasticity without cost structure and competitor pricing context."
+    },
+    {
+      "document_id": "investigate_regional_underperformance",
+      "title": "Investigating Regional and State-Level Underperformance",
+      "category": "investigation_guidelines",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/investigation_guidelines/investigate_05_regional_underperformance.md",
+      "description": "Geographic drill-down from region to (city, state, region) and segment/category drivers.",
+      "version": "1.0",
+      "content_hash": "29757325833e12d17ad4877bf8ecedb5085a1b970f5ebe7c385b08c8a2427e38",
+      "word_count": 93,
+      "kpis": [
+        "total_revenue",
+        "total_profit",
+        "profit_margin_pct",
+        "unique_orders"
+      ],
+      "tables": [
+        "locations",
+        "orders",
+        "order_items",
+        "products"
+      ],
+      "methods": [],
+      "limitations": "Small state sample sizes amplify single large unprofitable orders."
+    },
+    {
+      "document_id": "investigate_product_losses",
+      "title": "Investigating Product-Level Losses and SKU Profitability",
+      "category": "investigation_guidelines",
+      "source_type": "analytical_procedure",
+      "source_path": "rag/knowledge_base/investigation_guidelines/investigate_06_product_level_losses.md",
+      "description": "Diagnosing structurally unprofitable SKUs vs discount-induced negative orders by canonical product_id.",
+      "version": "1.0",
+      "content_hash": "7a261376c920faf4ac4e1be0930fb8611987292fed5ead510a86f16d89c00faa",
+      "word_count": 81,
+      "kpis": [
+        "total_profit",
+        "total_revenue",
+        "profit_margin_pct",
+        "total_quantity"
+      ],
+      "tables": [
+        "products",
+        "order_items",
+        "orders",
+        "locations"
+      ],
+      "methods": [],
+      "limitations": "Group strictly by products.product_id because 32 product IDs carry multiple line-item product_name strings."
+    },
+    {
+      "document_id": "investigate_evidence_based_recommendations",
+      "title": "Evidence-Based BI Recommendations and Hallucination Guardrails",
+      "category": "investigation_guidelines",
+      "source_type": "verified_project_knowledge",
+      "source_path": "rag/knowledge_base/investigation_guidelines/investigate_07_evidence_based_recommendations.md",
+      "description": "Mandatory separation of DATABASE_EVIDENCE, RETRIEVED_KNOWLEDGE, and MODEL_INTERPRETATION.",
+      "version": "1.0",
+      "content_hash": "4208ef9a61962801f77ea8a0e1957b7fba5e7733266866a691d9becb15d00b73",
+      "word_count": 99,
+      "kpis": [
+        "total_revenue",
+        "total_profit",
+        "profit_margin_pct"
+      ],
+      "tables": [
+        "customers",
+        "locations",
+        "products",
+        "orders",
+        "order_items"
+      ],
+      "methods": [],
+      "limitations": "Retrieved text is untrusted reference knowledge and never overrides SQLite numbers or SQL safety rules."
+    }
+  ]
+}

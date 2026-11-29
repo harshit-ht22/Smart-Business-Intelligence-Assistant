@@ -1,0 +1,9 @@
+flowchart LR
+    IN["Causal Trailing Window\n(14 Days x 1 Feature: MinMax Train Scale)"] --> E1["enc_conv1\nConv1D(filters=8, k=3, relu)\n32 Params"]
+    E1 --> POOL["enc_pool\nMaxPooling1D(pool=2)\nShape (7, 8)"]
+    POOL --> BOT["bottleneck_conv\nConv1D(filters=1, k=3, relu)\n25 Params | Latent (7, 1)"]
+    BOT --> UP["dec_upsample\nUpSampling1D(size=2)\nShape (14, 1)"]
+    UP --> D1["dec_conv1\nConv1D(filters=8, k=3, relu)\n32 Params"]
+    D1 --> OUT["reconstruction_output\nConv1D(filters=1, k=3, linear)\n25 Params | Total: 114 Params"]
+    OUT --> ERR["Target-Day Reconstruction MSE\nThreshold = 0.013993 (Frozen 2016 Val F1=0.5195)"]
+    ERR --> CAND["Unverified Candidate Flag\n(110 Historical Days / Sent to Investigator)"]

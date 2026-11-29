@@ -1,0 +1,11 @@
+flowchart TD
+    REQ["InvestigationRequest\n(10 Workflows: spike, growth, furniture, region, SKU, discount)"] --> PLAN["InvestigationPlanner\nValidate Dates & Select Causal Baseline"]
+    PLAN --> BASE["Baseline Period Computation\n(Prev Year / Trailing 28d / Same Weekday, Active+Zero Days)"]
+    PLAN --> DRILL["DrillDownService (Validated Read-Only SQLite)\nSingle-Dimension Queries & Keyset SKU Pagination"]
+    BASE & DRILL --> DECOMP["Bennet Decomposition\nSales Delta = Volume Effect + AOV Effect (Residual = 0)"]
+    DRILL --> RANK["Contributor Ranker\nPer-Dimension Partitioned Drivers (No Cross-Dim Sum)"]
+    DRILL --> DISC["Descriptive Discount Tier Audit"]
+    DRILL --> ANOM_CTX["Phase 11 Anomaly Candidate Context"]
+    PLAN --> RAG_CTX["Phase 12 RAG Methodology Citations"]
+    DECOMP & RANK & DISC & ANOM_CTX & RAG_CTX --> E_VAL["EvidenceValidator\nCross-Check Against AnalyticsService Totals"]
+    E_VAL --> RES["InvestigationResult\n(PII Excluded, Fully Reconciled)"]

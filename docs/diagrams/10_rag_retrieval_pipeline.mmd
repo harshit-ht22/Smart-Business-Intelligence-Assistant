@@ -1,0 +1,9 @@
+flowchart LR
+    DOCS["36 Knowledge Docs (rag/knowledge_base/)\n5 Categories: KPI, Analytics, Forecast, Anomaly, Investigation"] --> CHUNK["Heading-Aware Coalesced Chunker\n62 Chunks (Max 248 <= 256 Tokens)"]
+    CHUNK --> EMB["CPU SentenceTransformer\nall-MiniLM-L6-v2 (384-d Normalized)"]
+    EMB --> VEC[("ChromaDB Persistent Store\nrag/chroma_db (Cosine Distance)")]
+
+    UQ["Business / Methodology Query"] --> SCOPE["ScopeValidator Pre-Check\n(Blocks Off-Topic Weather/Crypto)"]
+    SCOPE --> QEMB["Encode Query (384-d)"] --> VEC
+    VEC --> RET["SemanticRetriever\nTop-K Ranked Chunks (min_similarity=0.25)"]
+    RET --> CTX["ContextBuilder\nBudget-Bounded <UNTRUSTED_REFERENCE_CONTEXT>\n+ Document Citations"]

@@ -1,0 +1,28 @@
+flowchart LR
+    U["Business User\n(Streamlit Browser UI)"] --> UI["Presentation Layer\n(app.py + 10 Views in app/views/)"]
+    UI --> REG["State & Cache Layer\n(app/state.py + app/service_registry.py)"]
+    REG --> ORCH["BusinessAssistantService\n(ScopeValidator -> IntentClassifier -> ServiceRouter)"]
+
+    ORCH --> T2S["TextToSQLService\n(schema_context + Gemini)"]
+    ORCH --> ANA["AnalyticsService\n(KPIs, Trends, Categories, Regions, Discounts)"]
+    ORCH --> FC["ForecastingService\n(Seasonal Naive, Baselines, LSTM)"]
+    ORCH --> ANOM["AnomalyDetectionService\n(1D-CNN Autoencoder, Rolling Z-Scores)"]
+    ORCH --> INV["RootCauseInvestigatorService\n(SQL Drill-Downs, Bennet Orders x AOV)"]
+    ORCH --> RAG["RAGService\n(all-MiniLM-L6-v2 + ChromaDB)"]
+
+    T2S --> SQL["SQLSafetyValidator\n(sqlglot AST + Allowlist)"]
+    SQL --> DB["DatabaseService\n(?mode=ro, PRAGMA query_only, Authorizer)"]
+    ANA --> DB
+    INV --> DB
+    FC --> DB
+    ANOM --> DB
+    DB --> SQLITE[("data/business_intelligence.db\n5 Normalized Tables (9,994 Rows)")]
+
+    RAG --> CHROMA[("rag/chroma_db\n36 Docs / 62 Chunks")]
+
+    T2S & ANA & FC & ANOM & INV & RAG --> EV["EvidenceBuilder & RecommendationEngine"]
+    EV --> GEN["InsightGenerator\n(Gemini Structured JSON)"]
+    GEN --> VAL["ResponseValidator\n(Numeric, ID, Date & Rule Audit)"]
+    VAL -->|"Validation Pass"| UI
+    VAL -->|"Validation Fail / Offline"| FB["DeterministicFallbackBuilder\n(Sanitized Verified Response)"]
+    FB --> UI

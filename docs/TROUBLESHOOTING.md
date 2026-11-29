@@ -1,0 +1,26 @@
+# Troubleshooting Guide (`TROUBLESHOOTING.md`)
+
+Safe, practical fixes for setup, runtime, and evaluation issues observed during SmartBI development. **(Never disable `SQLSafetyValidator`, read-only SQLite protections, or `ResponseValidator` to work around errors.)**
+
+---
+
+| Issue | Likely Cause | Verified Resolution |
+|---|---|---|
+| **Python version mismatch (`< 3.12` or `>= 3.13`)** | Multiple Python interpreters on Windows PATH or global Python used instead of `.venv`. | Check `py -3.12 --version` or create `.venv` explicitly with Python 3.12 (`py -3.12 -m venv .venv`), activate `.\.venv\Scripts\Activate.ps1`, and run `python hello_env.py` (`Venv active : True`). |
+| **Virtual environment activation blocked by PowerShell policy** | Windows PowerShell ExecutionPolicy set to `Restricted`. | Invoke `.venv` tools directly without changing system policy: `.\.venv\Scripts\python.exe -m streamlit run app.py` and `.\.venv\Scripts\python.exe -m pytest -v`. |
+| **Missing or conflicting dependencies** | Incomplete `pip install` or stale environment. | Run `python -m pip install -r requirements.txt` followed by `python -m pip check` (`No broken requirements found.`). |
+| **TensorFlow GPU warning / missing CUDA** | Native Windows TensorFlow `>= 2.11` uses CPU-only (`TF_CPP_MIN_LOG_LEVEL` logs oneDNN/GPU notes). | Safe to ignore: SmartBI intentionally targets CPU execution (`CPU:/physical_device:CPU:0`). Models (`329` LSTM & `114` CNN params) run in milliseconds on CPU. |
+| **Missing `Sample - Superstore.csv`** | Raw CSV is git-ignored (`data/raw/`) and must be placed locally. | Save the Sample Superstore CSV to `data/raw/Sample - Superstore.csv` and verify via `python scripts/inspect_dataset.py`. |
+| **`UnicodeDecodeError` loading raw CSV** | Superstore CSV contains Windows-1252 (`cp1252`) characters (already handled by `scripts/inspect_dataset.py`). | Use `scripts/load_database.py` rather than manual UTF-8 reading; it tries UTF-8 with `cp1252` fallback and keeps `Postal Code` as `TEXT`. |
+| **Missing `data/business_intelligence.db`** | Database file is git-ignored on fresh clones. | Run `python scripts/load_database.py` then `python scripts/verify_database.py`. |
+| **Missing Keras models (`.keras`) or scalers** | `models/forecasting/` & `models/anomaly/` weights are git-ignored. | Run `python scripts/prepare_time_series.py`, `python scripts/train_forecasting.py`, and `python scripts/train_anomaly_detector.py`. Meanwhile, statistical baselines (`seasonal_naive`, `robust_rolling_zscore`) keep working gracefully without `.keras` files. |
+| **Missing ChromaDB index (`Knowledge Explorer` unavailable)** | `rag/chroma_db/` is git-ignored or deleted. | Run `python scripts/build_knowledge_base.py` to index the `36` Markdown docs into `62` chunks idempotently. |
+| **SentenceTransformer download issue (`all-MiniLM-L6-v2`)** | First embedding load requires internet access to cache HuggingFace weights (`all-MiniLM-L6-v2`). | Pre-populate HuggingFace cache once with internet active; afterward `RAGService` works completely offline (`local_files_only` fallback). |
+| **Missing `GEMINI_API_KEY` or placeholder key** | `.env` not copied from `.env.example` or key omitted. | Copy `.env.example` -> `.env` and add your Google AI Studio key—or run SmartBI offline with the *"Enable Gemini Grounded Narrative Synthesis"* toggle off (`FALLBACK_SUCCESS`). |
+| **Invalid Gemini model (`404 NOT_FOUND`)** | Deprecated model configured (observed on `gemini-2.5-flash` returning `404`). | Set `GEMINI_MODEL=gemini-3.5-flash-lite` in `.env` (or active current model `gemini-3.6-flash`). |
+| **Gemini API `429 RESOURCE_EXHAUSTED` / `503 UNAVAILABLE`** | Free Tier `15` RPM quota bursts or transient upstream load. | Wait 60 seconds; pass `--delay 4.5` in evaluation scripts; rely on `GeminiClient` exponential backoff and deterministic fallback. |
+| **Copilot shows `Validation Guardrail Fallback`** | Gemini narrative draft included an unverified number/ID or broke an accuracy policy rule (`ins_22` style). | Expected safety behavior: `ResponseValidator` rejected the ungrounded draft and substituted verified fallback metrics without leaking discarded prose. |
+| **Streamlit port `8501` conflict** | Another Streamlit or local service holds port `8501`. | Launch on an unused port: `python -m streamlit run app.py --server.port 8502`. |
+| **Browser DevTools `ENOENT DevToolsActivePort`** | Personal Chrome remote debugging is disabled on the host. | Do not alter personal Chrome security flags. Run `python scripts/verify_dashboard_browser.py` (`HeadlessChrome` isolated temporary profile) or open `http://localhost:8501` manually. |
+| **Empty charts / tables (`No observations match...`)** | Narrow sidebar filters (e.g., mismatched state + sub-category) or inverted dates (`start_date > end_date`). | Click **Reset Filters** in the sidebar to restore `2014-01-03..2017-12-30` full-dataset defaults. |
+| **Slow initial startup (`~18.5 s` cold import)** | First Python/Streamlit boot imports `tensorflow`, `torch`, `sentence_transformers`, and `chromadb`. | Expected cold load once per process; `@st.cache_resource` & `@st.cache_data` reduce subsequent UI bundle hits to `~1.27 ms` median. |

@@ -1,0 +1,42 @@
+flowchart TB
+    subgraph Presentation["1. Presentation & UI Layer"]
+        ST["app.py + .streamlit/config.toml"]
+        NAV["10 Grouped Pages (app/views/*)"]
+        CH["Plotly Charts & KPI Cards (app/charts.py, app/components/*)"]
+    end
+
+    subgraph Control["2. State, Cache & Assistant Orchestration Layer"]
+        CACHE["@st.cache_resource & @st.cache_data (app/service_registry.py)"]
+        SESS["Per-Session Context (app/state.py, ConversationContext)"]
+        ASST["BusinessAssistantOrchestrator (ScopeValidator, IntentClassifier, ServiceRouter)"]
+    end
+
+    subgraph Intelligence["3. Analytical, Deep Learning & Retrieval Subsystems"]
+        S_ANA["Analytics Engine (services/analytics/)"]
+        S_T2S["Text-to-SQL Engine (services/text_to_sql/)"]
+        S_FC["Forecasting Engine (lstm_sales.keras + Baselines)"]
+        S_ANOM["Anomaly Engine (cnn_autoencoder.keras + Z-Scores)"]
+        S_INV["Root Cause Investigator (services/investigator/)"]
+        S_RAG["RAG Knowledge Engine (rag/, ChromaDB, MiniLM)"]
+    end
+
+    subgraph Guardrails["4. Grounding, Validation & Security Layer"]
+        R_VAL["ResponseValidator + DeterministicFallbackBuilder"]
+        SQL_V["SQLSafetyValidator (sqlglot AST)"]
+        DB_SVC["DatabaseService (Read-Only + Authorizer + Timeout)"]
+    end
+
+    subgraph Storage["5. Local Persistence"]
+        SQLITE[("SQLite DB\n5 Tables")]
+        MODELS[("Saved Artifacts\n.keras, Scalers, JSON")]
+        VECTOR[("ChromaDB\n62 Vectors")]
+    end
+
+    Presentation <--> Control
+    Control <--> Intelligence
+    S_T2S --> SQL_V --> DB_SVC --> SQLITE
+    S_ANA & S_INV --> DB_SVC
+    S_FC & S_ANOM --> MODELS
+    S_FC & S_ANOM --> DB_SVC
+    S_RAG --> VECTOR
+    Intelligence --> R_VAL --> Presentation

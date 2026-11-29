@@ -1,0 +1,10 @@
+flowchart TD
+    DB[("Read-Only SQLite DB")] --> EX["Monthly Sales Extraction\n(48 Months: 2014-01 .. 2017-12)"]
+    EX --> SPLIT["Chronological Split\nTrain: 2014-2015 (24) | Val: 2016 (12) | Test: 2017 (12)"]
+    SPLIT --> SCALER["MinMaxScaler Fit STRICTLY on Train (2014-2015)\nmin=$4,519.89 | max=$81,777.35"]
+    SPLIT --> BASE["6 Causal Statistical Baselines\n(Naive, Seasonal Naive, MA-3, MA-6, SES, LinearReg)"]
+    SCALER --> SEQ["Supervised Windows (lookback=6 -> 18 Train Sequences)"]
+    SEQ --> LSTM["Compact Keras CPU LSTM\n(LSTM(8) + Dense(1), 329 Trainable Params)"]
+    BASE & LSTM --> VAL_EVAL["2016 Validation Selection (Rolling 1-Step)\nLowest Val MAE -> Seasonal Naive ($12,519.92 vs $18,603.28)"]
+    VAL_EVAL --> TEST["2017 Unseen Test Protocols\nRolling 1-Step & Fixed Recursive 3M (No Retuning)"]
+    TEST --> SERV["ForecastingService.forecast_horizon()\nLabelled Hypothetical Post-2017 Projections"]

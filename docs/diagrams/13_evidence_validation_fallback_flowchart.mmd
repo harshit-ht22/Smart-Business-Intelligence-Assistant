@@ -1,0 +1,9 @@
+flowchart TD
+    DRAFT["Gemini Draft\n(GeneratedInsightSchema)"] --> PARSE{"Valid JSON &\nSchema?"}
+    PARSE -->|"No"| FB["DeterministicFallbackBuilder\n(FALLBACK_SUCCESS)"]
+    PARSE -->|"Yes"| CHECK["ResponseValidator.validate()\n1. Every Claim evidence_id Exists\n2. Scalar Currency / % Values Match Evidence\n3. Calendar Years Grounded\n4. Policy Rules (Seasonal Naive > LSTM, No Causal Discount Lie)"]
+    CHECK -->|"Passed"| OK["Return Verified Grounded Response\n(SUCCESS)"]
+    CHECK -->|"Failed"| RETRY{"Retries < 1 &\nCall Budget OK?"}
+    RETRY -->|"Yes"| CORR["Corrective Retry Prompt\nWith Exact Violation List"] --> DRAFT
+    RETRY -->|"No"| REDACT["Mask Quoted Unverified Tokens\nin serialized rejected_reasons ->\n'[REDACTED_UNVERIFIED_CLAIM]'"]
+    REDACT --> FB_FAIL["DeterministicFallbackBuilder\n(VALIDATION_FAILED_FALLBACK)"]

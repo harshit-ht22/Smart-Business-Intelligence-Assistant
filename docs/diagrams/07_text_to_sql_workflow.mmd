@@ -1,0 +1,14 @@
+flowchart TD
+    Q["User Business Question"] --> VAL_IN["Input Validation\n(non-empty, length bound)"]
+    VAL_IN --> PROMPT["Schema-Aware Prompt\n(SCHEMA_CONTEXT, No Raw PII Rows,\nUntrusted <question> Wrapper)"]
+    PROMPT --> GEM["GeminiClient.generate_text()\n(Structured JSON: LLMGeneratedSQL)"]
+    GEM --> STATUS{"status?"}
+    STATUS -->|"ambiguous / unsupported"| SAFE_STOP["Return Safe Refusal / Clarification\n(0 DB Queries)"]
+    STATUS -->|"ok"| AST["SQLSafetyValidator\n(sqlglot sqlite AST + Allowlist + LIMIT <= 1000)"]
+    AST -->|"Rejected (DDL/DML/PRAGMA/Multi-Stmt)"| BLOCK["Block Query (Never Retry Security)"]
+    AST -->|"Approved"| EXEC["DatabaseService.execute_query()\n(?mode=ro, PRAGMA query_only, Authorizer, Timeout)"]
+    EXEC -->|"Execution Error (Syntax/Column)"| RETRY{"Retries < 1?"}
+    RETRY -->|"Yes"| FIX["build_sql_correction_prompt() -> Re-validate"]
+    FIX --> AST
+    RETRY -->|"No"| ERR["Return Structured Error"]
+    EXEC -->|"Success"| RES["TextToSQLResult + DataFrame"]

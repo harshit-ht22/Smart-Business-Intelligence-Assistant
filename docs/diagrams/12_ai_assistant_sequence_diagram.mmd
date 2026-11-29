@@ -1,0 +1,32 @@
+sequenceDiagram
+    actor User
+    participant UI as Streamlit Copilot (app/views/copilot.py)
+    participant S as ScopeValidator & IntentClassifier
+    participant R as ServiceRouter & Backend Engines
+    participant E as EvidenceBuilder & Recommendations
+    participant G as Gemini InsightGenerator
+    participant V as ResponseValidator & Fallback
+
+    User->>UI: Ask business question
+    UI->>S: Validate inputs, safety & classify intent (with session context)
+    alt Out-of-scope or SQL/secret attack
+        S-->>UI: REJECTED_OUT_OF_SCOPE / REJECTED_SECURITY
+    else Approved intent
+        S->>R: Execute allowlisted services (SQL / Analytics / ML / RAG / Investigator)
+        R-->>E: Raw outputs, citations & predictions
+        E-->>G: Budgeted <VERIFIED_EVIDENCE> JSON
+        alt Gemini enabled & available
+            G-->>V: GeneratedInsightSchema JSON
+            V->>V: Audit numbers, evidence_ids, dates, policy rules
+            alt Validation fails
+                V->>G: Max 1 corrective retry
+                alt Retry fails
+                    V-->>UI: Sanitized DeterministicFallback (VALIDATION_FAILED_FALLBACK)
+                end
+            else Validation passes
+                V-->>UI: Verified Grounded Response (SUCCESS)
+            end
+        else Offline / API error
+            V-->>UI: DeterministicFallback (FALLBACK_SUCCESS)
+        end
+    end

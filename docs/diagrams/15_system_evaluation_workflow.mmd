@@ -1,0 +1,9 @@
+flowchart LR
+    FROZEN["Frozen Phase 7-14 Artifacts\n(Text-to-SQL, LSTM, 1D-CNN, RAG, Investigator, Insights)"] --> EVAL["scripts/evaluate_system.py"]
+    LIVE["Live Phase 16 Checks\n(verify_database, 25 SQL Attacks, 20 Raw-SQL Analytics)"] --> EVAL
+    E2E["scripts/evaluate_end_to_end.py\n(18 AppTest + Service Workflows)"] --> EVAL
+    PERF["scripts/benchmark_performance.py\n(Repeated CPU Cold/Warm/Cache Timings)"] --> AUDIT
+    SEC["scripts/audit_project.py\n(7 Security Checks + pip/Hash Repro)"] --> EVAL
+    BROW["scripts/verify_dashboard_browser.py\n(Isolated Headless Chrome CDP: 10 Pages, 4 Viewports)"] --> EVAL
+
+    EVAL --> OUT["Outputs\n- system_evaluation_summary.json & .csv\n- 10 Evaluation Charts (evaluation_charts/)\n- Model Performance UI + SYSTEM_EVALUATION.md"]

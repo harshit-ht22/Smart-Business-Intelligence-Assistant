@@ -1,0 +1,7 @@
+flowchart LR
+    U(["Business User"]) -->|"Natural-Language Question, Filters, SQL Sandbox Query"| SYS(("0.0\nSmartBI System"))
+    SYS -->|"KPI Cards, Plotly Charts, Grounded Insights, Evidence, CSV"| U
+
+    RAW[("Sample - Superstore.csv\n& Knowledge Markdown Docs")] -->|"ETL & Chunk Indexing (Setup)"| SYS
+    DB[("Read-Only SQLite DB\n& ChromaDB Store")] <-->|"Validated SELECT & Vector Search"| SYS
+    SYS <-->|"Bounded Prompts & Structured JSON"| GEM["Google Gemini API\n(gemini-3.5-flash-lite)"]

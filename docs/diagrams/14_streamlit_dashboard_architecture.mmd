@@ -1,0 +1,13 @@
+flowchart TB
+    ENTRY["app.py (set_page_config + init_session_state + inject_smartbi_theme)"] --> SB["render_sidebar_shell()\n(Grouped Nav + Context-Aware Filters + Health Badge)"]
+
+    REG["app/service_registry.py\n@st.cache_resource Backends + @st.cache_data(ttl=300) Bundles"]
+    STATE["app/state.py\nPer-Session Copilot Context & Page Handoff State"]
+
+    SB --> G1["WORKSPACE\n1. Executive Overview\n2. AI Business Copilot\n3. Business Analytics"]
+    SB --> G2["PREDICTIVE INTELLIGENCE\n4. Sales Forecasting\n5. Anomaly Monitor\n6. Root Cause Investigator"]
+    SB --> G3["KNOWLEDGE AND SYSTEM\n7. Knowledge Explorer\n8. Model Performance\n9. Data Explorer\n10. System Health"]
+
+    G1 & G2 & G3 <--> REG
+    G1 & G2 & G3 <--> STATE
+    G1 & G2 & G3 --> COMP["app/charts.py + app/components/\n(Plotly Light Charts, KPI Cards, Provenance Tabs)"]

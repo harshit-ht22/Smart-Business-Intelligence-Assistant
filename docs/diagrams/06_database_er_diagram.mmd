@@ -1,0 +1,47 @@
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : places
+    LOCATIONS ||--o{ ORDERS : ships_to
+    ORDERS ||--|{ ORDER_ITEMS : contains
+    PRODUCTS ||--o{ ORDER_ITEMS : referenced_in
+
+    CUSTOMERS {
+        TEXT customer_id PK
+        TEXT customer_name
+        TEXT segment
+    }
+
+    LOCATIONS {
+        INTEGER location_id PK
+        TEXT country
+        TEXT city
+        TEXT state
+        TEXT postal_code
+        TEXT region
+    }
+
+    PRODUCTS {
+        TEXT product_id PK
+        TEXT category
+        TEXT sub_category
+        TEXT product_name
+    }
+
+    ORDERS {
+        TEXT order_id PK
+        TEXT order_date
+        TEXT ship_date
+        TEXT ship_mode
+        TEXT customer_id FK
+        INTEGER location_id FK
+    }
+
+    ORDER_ITEMS {
+        INTEGER row_id PK
+        TEXT order_id FK
+        TEXT product_id FK
+        TEXT product_name
+        REAL sales
+        INTEGER quantity
+        REAL discount
+        REAL profit
+    }
