@@ -21,7 +21,11 @@ Last updated: 2026-11-29 - Phase 17 complete: Audited all existing documentation
 - [x] 15. Streamlit dashboard
 - [x] 16. Testing and evaluation
 - [x] 17. Documentation
+- [x] Cloud Deployment: Isolated FastAPI Docker Backend & Next.js 14 Frontend for Vercel & Hugging Face
 - [ ] 18. Demo and viva prep
+
+## Measured results (only real numbers, add as they are produced)
+- Cloud Deployment: Isolated FastAPI backend (`backend/`) and Next.js 14 frontend (`frontend/`) built and tested; `tests/test_backend_api.py` -> `9 passed in 45.34s`; Next.js production build (`npm run build`) -> `14/14` static pages generated cleanly; full Git push to `https://github.com/harshit-ht22/Smart-Business-Intelligence-Assistant.git` (`c2e8944..b08a8bf main -> main`); zero secrets committed.
 
 ## Measured results (only real numbers, add as they are produced)
 - Phase 1: `python --version` -> `Python 3.12.10`; `hello_env.py` -> `Venv active : True`; initial Git commit `d9eeed6`.
