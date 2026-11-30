@@ -7,8 +7,8 @@ from threading import Lock
 import time
 from typing import Any
 
-from config.settings import PROJECT_ROOT, load_settings
-from database.service import DatabaseService
+from config.settings import BASE_DIR, load_settings
+from database.db_service import DatabaseService
 from rag.service import RAGService
 from services.analytics.service import AnalyticsService
 from services.anomaly_detection.service import AnomalyDetectionService
@@ -19,16 +19,16 @@ from services.investigator.service import RootCauseInvestigatorService
 _SERVICE_LOCK = Lock()
 
 EVAL_ARTIFACT_FILES: dict[str, Path] = {
-    "system_eval": PROJECT_ROOT / "data" / "processed" / "system_evaluation_summary.json",
-    "e2e_eval": PROJECT_ROOT / "data" / "processed" / "end_to_end_evaluation.json",
-    "performance_bench": PROJECT_ROOT / "data" / "processed" / "performance_benchmark.json",
-    "security_audit": PROJECT_ROOT / "data" / "processed" / "security_audit_results.json",
-    "reproducibility": PROJECT_ROOT / "data" / "processed" / "reproducibility_report.json",
-    "insights_eval": PROJECT_ROOT / "data" / "processed" / "insights_evaluation_results.json",
-    "insights_live": PROJECT_ROOT / "data" / "processed" / "insights_live_evaluation_results.json",
-    "investigator_eval": PROJECT_ROOT / "data" / "processed" / "investigation_evaluation_results.json",
-    "rag_eval": PROJECT_ROOT / "data" / "processed" / "rag_evaluation_results.json",
-    "text_to_sql_eval": PROJECT_ROOT / "data" / "processed" / "text_to_sql_eval_results.json",
+    "system_eval": BASE_DIR / "data" / "processed" / "system_evaluation_summary.json",
+    "e2e_eval": BASE_DIR / "data" / "processed" / "end_to_end_evaluation.json",
+    "performance_bench": BASE_DIR / "data" / "processed" / "performance_benchmark.json",
+    "security_audit": BASE_DIR / "data" / "processed" / "security_audit_results.json",
+    "reproducibility": BASE_DIR / "data" / "processed" / "reproducibility_report.json",
+    "insights_eval": BASE_DIR / "data" / "processed" / "insights_evaluation_results.json",
+    "insights_live": BASE_DIR / "data" / "processed" / "insights_live_evaluation_results.json",
+    "investigator_eval": BASE_DIR / "data" / "processed" / "investigation_evaluation_results.json",
+    "rag_eval": BASE_DIR / "data" / "processed" / "rag_evaluation_results.json",
+    "text_to_sql_eval": BASE_DIR / "data" / "processed" / "text_to_sql_eval_results.json",
 }
 
 
@@ -65,7 +65,7 @@ class ServiceContainer:
         if self._forecasting is None:
             with _SERVICE_LOCK:
                 if self._forecasting is None:
-                    self._forecasting = ForecastingService(db_service=self.db)
+                    self._forecasting = ForecastingService(db=self.db)
         return self._forecasting
 
     @property
@@ -73,7 +73,7 @@ class ServiceContainer:
         if self._anomaly is None:
             with _SERVICE_LOCK:
                 if self._anomaly is None:
-                    self._anomaly = AnomalyDetectionService(db_service=self.db)
+                    self._anomaly = AnomalyDetectionService(db=self.db)
         return self._anomaly
 
     @property

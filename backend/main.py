@@ -22,10 +22,9 @@ from backend.security import (
     scrub_pii_from_records,
     scrub_pii_recursive,
 )
-from database.service import DatabaseServiceError
+from database.db_service import DatabaseServiceError, SQLValidationError
 from services.analytics.filters import AnalyticsFilters
 from services.investigator.models import InvestigationRequest
-from services.sql_safety.validator import SQLValidationError
 
 TABLE_CATALOG: dict[str, dict[str, Any]] = {
     "orders": {
@@ -117,11 +116,11 @@ def _build_filters(
     return AnalyticsFilters(
         start_date=start_date or None,
         end_date=end_date or None,
-        categories=(category,) if category and category != "All" else (),
-        sub_categories=(sub_category,) if sub_category and sub_category != "All" else (),
-        regions=(region,) if region and region != "All" else (),
-        states=(state,) if state and state != "All" else (),
-        segments=(segment,) if segment and segment != "All" else (),
+        category=category if category and category != "All" else None,
+        sub_category=sub_category if sub_category and sub_category != "All" else None,
+        region=region if region and region != "All" else None,
+        state=state if state and state != "All" else None,
+        segment=segment if segment and segment != "All" else None,
     )
 
 
@@ -242,7 +241,7 @@ def get_business_analytics(
             },
             "customers": {
                 "segments": _df_to_clean_records(custs["segments"].data),
-                "retention": _df_to_clean_records(custs["retention"].data),
+                "retention": custs.get("retention", {}),
             },
             "profitability": {
                 "discount_tiers": _df_to_clean_records(prof["discount_tiers"].data),
@@ -265,7 +264,7 @@ def get_forecasting_bundle(
         rec_model, rec_reason = services.forecasting.get_recommended_model()
         chosen = model_name if model_name in available else rec_model
         hist_df = services.forecasting.get_historical_sales()
-        fc_df = services.forecasting.forecast_horizon(horizon=horizon, model_name=chosen)
+        fc_series = services.forecasting.forecast_horizon(horizon=horizon, model_name=chosen)
         return {
             "selected_model": chosen,
             "recommended_model": rec_model,
@@ -275,7 +274,7 @@ def get_forecasting_bundle(
             "metadata": services.forecasting.get_model_metadata(),
             "evaluation_metrics": services.forecasting.get_evaluation_metrics(),
             "historical_series": _df_to_clean_records(hist_df),
-            "forecast_series": _df_to_clean_records(fc_df),
+            "forecast_series": fc_series.to_records(),
             "note": "Forecast values are model projections (LSTM vs statistical baselines), not guaranteed future database facts.",
         }
     except Exception as exc:
@@ -309,7 +308,7 @@ def get_anomaly_bundle(
             "recommendation_reason": rec_reason,
             "available_models": available,
             "thresholds": services.anomaly.get_thresholds(),
-            "evaluation_metrics": services.anomaly.get_evaluation_metrics(),
+            "evaluation_metrics": services.anomaly.get_model_metrics(),
             "n_scored_days": int(len(scored_df)),
             "n_potential_anomalies": int(len(flagged_df)),
             "scored_series": _df_to_clean_records(scored_df),
@@ -433,7 +432,7 @@ def list_or_preview_tables(
     counts: dict[str, int] = {}
     for tbl in TABLE_CATALOG:
         res = services.db.execute_query(f"SELECT COUNT(*) AS cnt FROM {tbl}")
-        counts[tbl] = int(res.rows[0]["cnt"]) if res.rows else 0
+        counts[tbl] = int(res.rows[0][0]) if res.rows else 0
 
     selected = table if table in TABLE_CATALOG else "orders"
     total_rows = counts[selected]
@@ -444,7 +443,8 @@ def list_or_preview_tables(
         f"WHERE rowid > ? ORDER BY rowid ASC LIMIT {int(page_size)}"
     )
     q_res = services.db.execute_query(safe_sql, params=[int(offset)])
-    rows, redacted = scrub_pii_from_records(q_res.rows)
+    rows_dict = [dict(zip(q_res.columns, r)) for r in q_res.rows]
+    rows, redacted = scrub_pii_from_records(rows_dict)
     return {
         "catalog": TABLE_CATALOG,
         "table_counts": counts,
@@ -463,7 +463,8 @@ def execute_readonly_sql(request: Request, payload: SQLQueryRequest) -> dict[str
     _enforce_rate_limit(request, _heavy_limiter)
     try:
         res = services.db.execute_query(payload.sql)
-        rows, redacted = scrub_pii_from_records(res.rows)
+        rows_dict = [dict(zip(res.columns, r)) for r in res.rows]
+        rows, redacted = scrub_pii_from_records(rows_dict)
         return {
             "columns": [c for c in res.columns if c.lower() not in {"customer_name", "customer_id", "postal_code"}],
             "row_count": len(rows),
