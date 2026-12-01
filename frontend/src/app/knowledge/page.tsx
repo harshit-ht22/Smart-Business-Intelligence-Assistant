@@ -1,112 +1,205 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Search, BookOpen, ExternalLink, ShieldCheck } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Search, BookOpen, Database, Layers } from "lucide-react";
 import { api } from "@/lib/api";
 import { ColdStartBanner } from "@/components/ColdStartBanner";
+import { PageHeader } from "@/components/PageHeader";
+import { KPICard } from "@/components/KPICards";
+
+const SAMPLE_QUERIES = [
+  "Why does high discount lead to negative profit?",
+  "How is profit margin calculated?",
+  "Why are Tables loss-making?",
+  "Explain seasonal naive vs LSTM forecasting",
+];
 
 export default function KnowledgePage() {
   const [stats, setStats] = useState<Record<string, unknown> | null>(null);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [query, setQuery] = useState("Why does high discount lead to negative profit?");
   const [results, setResults] = useState<Array<Record<string, unknown>>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadStats = async () => {
+  const loadStats = useCallback(async () => {
     try {
       const res = await api.getKnowledgeStats();
       setStats(res);
-    } catch (err: unknown) {
-      console.warn("Could not load knowledge stats:", err);
+      if (Array.isArray(res.categories)) {
+        setCategories(res.categories as string[]);
+      }
+    } catch {
+      // Non-blocking
     }
-  };
+  }, []);
 
-  const handleSearch = async () => {
-    if (!query.trim() || loading) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.searchKnowledge(query, 5);
-      setResults(Array.isArray(res.results) ? (res.results as Array<Record<string, unknown>>) : []);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Knowledge search failed.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleSearch = useCallback(
+    async (qOverride?: string, catOverride?: string) => {
+      const activeQ = (qOverride ?? query).trim();
+      const activeCat = catOverride ?? selectedCategory;
+      if (!activeQ) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.searchKnowledge(activeQ, 5, activeCat === "All" ? "" : activeCat);
+        setResults(Array.isArray(res.results) ? (res.results as Array<Record<string, unknown>>) : []);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Knowledge search failed.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [query, selectedCategory]
+  );
 
   useEffect(() => {
     loadStats();
-    handleSearch();
-  }, []);
+    handleSearch("Why does high discount lead to negative profit?", "All");
+  }, [loadStats, handleSearch]);
+
+  const health = (stats?.health as Record<string, unknown>) || {};
+  const kbStats = (stats?.stats as Record<string, unknown>) || {};
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900">Knowledge Explorer (RAG)</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          ChromaDB vector database containing 36 business intelligence guides & 62 embedded chunks (`all-MiniLM-L6-v2`).
-        </p>
+      <PageHeader
+        title="Knowledge Explorer (RAG)"
+        subtitle="Semantic retrieval over 36 curated BI domain documents using ChromaDB and CPU all-MiniLM-L6-v2 embeddings."
+        badge="Vector Store Active"
+        badgeTone="emerald"
+      />
+
+      <ColdStartBanner error={error} onRetry={() => handleSearch()} isRetrying={loading} />
+
+      {/* Vector DB Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <KPICard
+          label="Knowledge Documents"
+          value={String(kbStats.document_count ?? 36)}
+          subValue={`${categories.length || 5} curated domain topics`}
+          icon={BookOpen}
+        />
+        <KPICard
+          label="Indexed Vector Chunks"
+          value={String(health.chunk_count ?? 62)}
+          subValue="Persistent ChromaDB store"
+          icon={Layers}
+          trend="up"
+        />
+        <KPICard
+          label="Embedding Model"
+          value="MiniLM-L6-v2"
+          subValue="384-dim normalized CPU vectors"
+          icon={Database}
+        />
       </div>
 
-      <ColdStartBanner error={error} onRetry={handleSearch} isRetrying={loading} />
-
-      {/* Search Input Bar */}
-      <div className="p-4 bg-white border border-slate-200 rounded-lg shadow-sm">
+      {/* Search & Category Filters */}
+      <div className="saas-card p-4 space-y-3">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSearch();
           }}
-          className="flex gap-2"
+          className="flex flex-col sm:flex-row gap-2"
         >
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search business domain knowledge (e.g. discount policy, technology margin)..."
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-md text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Search business metrics, policies, or forecasting guidelines..."
+              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-xs font-medium transition-colors disabled:opacity-50"
-          >
-            {loading ? "Searching..." : "Search"}
+          <button type="submit" disabled={loading} className="btn-primary px-5">
+            {loading ? "Searching..." : "Semantic Search"}
           </button>
         </form>
+
+        {/* Category Pills + Sample Prompts */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {["All", ...categories].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  handleSearch(query, cat);
+                }}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                  selectedCategory === cat
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {SAMPLE_QUERIES.map((sq, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  setQuery(sq);
+                  handleSearch(sq, selectedCategory);
+                }}
+                className="text-[11px] px-2.5 py-1 rounded-full border border-slate-200 bg-white hover:bg-blue-50 hover:text-blue-700 text-slate-600 transition-colors"
+              >
+                {sq}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Search Results */}
+      {/* Results List */}
       <div className="space-y-3">
-        <h3 className="font-semibold text-slate-900 text-sm">Relevant Knowledge Base Chunks</h3>
+        <h3 className="font-semibold text-slate-900 text-sm">
+          Retrieved Chunks ({results.length})
+        </h3>
         {results.length > 0 ? (
-          results.map((r, idx) => (
-            <div key={idx} className="p-4 bg-white border border-slate-200 rounded-lg shadow-sm space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-blue-700 flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  {String(r.document_title || r.title || "Document Chunk")}
-                </span>
-                <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-mono">
-                  Similarity: {Number(r.cosine_similarity || 0.85).toFixed(3)}
-                </span>
+          results.map((r, idx) => {
+            const sim = Number(r.cosine_similarity || 0);
+            const pct = Math.max(0, Math.min(100, Math.round(sim * 100)));
+            return (
+              <div key={idx} className="saas-card p-4 sm:p-5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-blue-700 text-sm flex items-center gap-1.5">
+                    <BookOpen className="w-4 h-4 shrink-0" />
+                    {String(r.document_title || r.title || "Knowledge Document")}
+                  </span>
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <div className="w-20 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded font-mono font-semibold">
+                      cos={sim.toFixed(3)}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+                  {String(r.chunk_text || r.text || "")}
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2 text-[11px] text-slate-400 border-t border-slate-100">
+                  <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                    Category: {String(r.category || "General")}
+                  </span>
+                  <span className="font-mono">Chunk ID: {String(r.chunk_id || idx)}</span>
+                </div>
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
-                {String(r.chunk_text || r.text || "")}
-              </p>
-              <div className="flex items-center gap-3 pt-2 text-[11px] text-slate-400 border-t border-slate-100">
-                <span>Category: {String(r.category || "General")}</span>
-                <span>Chunk ID: {String(r.chunk_id || idx)}</span>
-              </div>
-            </div>
-          ))
+            );
+          })
         ) : (
-          <div className="p-8 text-center bg-white border border-slate-200 rounded-lg text-slate-400 text-xs">
-            {loading ? "Retrieving semantic vectors..." : "No matching knowledge documents found."}
+          <div className="saas-card p-8 text-center text-slate-400 text-xs">
+            {loading ? "Retrieving matching vector embeddings..." : "No matching chunks found above threshold."}
           </div>
         )}
       </div>
