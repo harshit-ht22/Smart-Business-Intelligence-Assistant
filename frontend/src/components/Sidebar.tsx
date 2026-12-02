@@ -10,10 +10,7 @@ import {
   AlertTriangle,
   SearchCode,
   BookOpen,
-  Award,
   Database,
-  Activity,
-  GraduationCap,
   X,
   ShieldCheck,
 } from "lucide-react";
@@ -36,13 +33,10 @@ export const NAV_GROUPS = [
     ],
   },
   {
-    title: "Data & Governance",
+    title: "Data & Knowledge",
     items: [
       { href: "/knowledge", label: "Knowledge Explorer", icon: BookOpen },
       { href: "/data", label: "Data & SQL Explorer", icon: Database },
-      { href: "/evaluation", label: "Model Benchmarks", icon: Award },
-      { href: "/health", label: "System Health", icon: Activity },
-      { href: "/about", label: "About & Submission", icon: GraduationCap },
     ],
   },
 ];

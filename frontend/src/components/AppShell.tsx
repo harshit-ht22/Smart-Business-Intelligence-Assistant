@@ -56,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="text-slate-700 font-semibold truncate">{activeMeta.label}</span>
               </div>
               <p className="text-[11px] text-slate-400 hidden md:block">
-                Sample Superstore Intelligence · Database for Data Science
+                Retail Analytics, Forecasting &amp; Root Cause Platform
               </p>
             </div>
           </div>
@@ -72,16 +72,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
 
             {/* Backend Connection Indicator */}
-            <Link
-              href="/health"
+            <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
                 apiStatus === "online"
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100/70"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                   : apiStatus === "checking"
                   ? "bg-amber-50 text-amber-700 border-amber-200"
                   : "bg-rose-50 text-rose-700 border-rose-200"
               }`}
-              title="Click to inspect backend diagnostics"
+              title="Live backend connection status"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
@@ -99,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ? "Connecting..."
                   : "Backend Asleep"}
               </span>
-            </Link>
+            </span>
 
             {/* Ask Copilot Quick Action */}
             {pathname !== "/copilot" && (

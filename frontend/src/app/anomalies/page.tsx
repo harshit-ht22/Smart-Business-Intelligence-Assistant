@@ -131,7 +131,7 @@ export default function AnomaliesPage() {
       <div className="p-3.5 bg-amber-50/80 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
         <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <div>
-          <strong>Academic Evaluation Honesty:</strong> {data?.synthetic_note}
+          <strong>Detection Honesty Note:</strong> {data?.synthetic_note}
         </div>
       </div>
 
