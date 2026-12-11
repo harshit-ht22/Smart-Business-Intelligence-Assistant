@@ -1,31 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Sparkles, Database } from "lucide-react";
 import { NAV_GROUPS, Sidebar } from "./Sidebar";
-import { api } from "@/lib/api";
+import { api, isBackendUrlUnconfigured } from "@/lib/api";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">("checking");
+  const [apiStatus, setApiStatus] = useState<
+    "checking" | "online" | "offline" | "unconfigured"
+  >("checking");
 
-  useEffect(() => {
-    let mounted = true;
+  const checkHealth = useCallback(() => {
+    if (isBackendUrlUnconfigured()) {
+      setApiStatus("unconfigured");
+      return;
+    }
+    setApiStatus("checking");
     api
       .getHealth()
       .then((res) => {
-        if (mounted) setApiStatus(res.status === "ok" ? "online" : "offline");
+        setApiStatus(res.status === "ok" ? "online" : "offline");
       })
       .catch(() => {
-        if (mounted) setApiStatus("offline");
+        setApiStatus("offline");
       });
-    return () => {
-      mounted = false;
-    };
   }, []);
+
+  useEffect(() => {
+    checkHealth();
+  }, [checkHealth]);
+
+  useEffect(() => {
+    if (apiStatus !== "offline") return;
+    const timer = setInterval(checkHealth, 12000);
+    return () => clearInterval(timer);
+  }, [apiStatus, checkHealth]);
 
   const activeMeta = NAV_GROUPS.flatMap((g) =>
     g.items.map((item) => ({ ...item, group: g.title }))
@@ -72,15 +85,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
 
             {/* Backend Connection Indicator */}
-            <span
+            <button
+              type="button"
+              onClick={checkHealth}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
                 apiStatus === "online"
                   ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                   : apiStatus === "checking"
                   ? "bg-amber-50 text-amber-700 border-amber-200"
-                  : "bg-rose-50 text-rose-700 border-rose-200"
+                  : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100/70"
               }`}
-              title="Live backend connection status"
+              title="Click to re-check backend connection"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
@@ -95,10 +110,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {apiStatus === "online"
                   ? "API Online"
                   : apiStatus === "checking"
-                  ? "Connecting..."
+                  ? "Waking API..."
+                  : apiStatus === "unconfigured"
+                  ? "Set Backend URL"
                   : "Backend Asleep"}
               </span>
-            </span>
+            </button>
 
             {/* Ask Copilot Quick Action */}
             {pathname !== "/copilot" && (

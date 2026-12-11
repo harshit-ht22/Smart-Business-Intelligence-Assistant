@@ -58,6 +58,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=parse_allowed_origins(),
+    allow_origin_regex=r"^https://[a-zA-Z0-9-]+\.vercel\.app$",
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
@@ -122,6 +123,12 @@ def _build_filters(
         state=state if state and state != "All" else None,
         segment=segment if segment and segment != "All" else None,
     )
+
+
+@app.get("/")
+def root_status() -> dict[str, str]:
+    """Lightweight root probe for Hugging Face Spaces health checks."""
+    return {"service": "SmartBI Cloud API", "status": "ok", "health": "/health"}
 
 
 @app.get("/health")

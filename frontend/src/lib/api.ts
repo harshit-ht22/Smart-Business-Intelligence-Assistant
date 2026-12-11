@@ -2,9 +2,16 @@
  * Universal API client for SmartBI backend with graceful cold-start handling.
  */
 
-const API_BASE = (
+export const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:7860"
 ).replace(/\/$/, "");
+
+export function isBackendUrlUnconfigured(): boolean {
+  if (typeof window === "undefined") return false;
+  const isHttpsPage = window.location.protocol === "https:";
+  const pointsToLocalhost = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(API_BASE);
+  return isHttpsPage && pointsToLocalhost;
+}
 
 export class APIError extends Error {
   status: number;
@@ -18,24 +25,38 @@ export class APIError extends Error {
 export async function fetchWithRetry<T>(
   endpoint: string,
   options: RequestInit = {},
-  retries = 2,
-  delayMs = 1500
+  retries = 3,
+  delayMs = 2000
 ): Promise<T> {
+  if (isBackendUrlUnconfigured()) {
+    throw new APIError(
+      "NEXT_PUBLIC_API_BASE_URL is not configured in Vercel Environment Variables (currently pointing to localhost). Deploy the FastAPI backend to Hugging Face Spaces, set NEXT_PUBLIC_API_BASE_URL in Vercel, and redeploy.",
+      503
+    );
+  }
+
   const url = `${API_BASE}${endpoint}`;
+  const isPost = (options.method || "GET").toUpperCase() === "POST";
+  const timeoutMs = isPost ? 45000 : 25000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     const res = await fetch(url, {
       ...options,
+      signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
         ...(options.headers || {}),
       },
       cache: "no-store",
     });
+    clearTimeout(timer);
 
     if (!res.ok) {
       if ((res.status === 503 || res.status === 502 || res.status === 504) && retries > 0) {
         await new Promise((resolve) => setTimeout(resolve, delayMs));
-        return fetchWithRetry<T>(endpoint, options, retries - 1, delayMs * 2);
+        return fetchWithRetry<T>(endpoint, options, retries - 1, delayMs * 1.5);
       }
       const errorData = await res.json().catch(() => ({ detail: res.statusText }));
       throw new APIError(errorData.detail || "API request failed", res.status);
@@ -43,24 +64,25 @@ export async function fetchWithRetry<T>(
 
     return await res.json();
   } catch (err: unknown) {
+    clearTimeout(timer);
     if (err instanceof APIError) {
       throw err;
     }
     if (retries > 0) {
       await new Promise((resolve) => setTimeout(resolve, delayMs));
-      return fetchWithRetry<T>(endpoint, options, retries - 1, delayMs * 2);
+      return fetchWithRetry<T>(endpoint, options, retries - 1, delayMs * 1.5);
     }
     throw new APIError(
-      err instanceof Error
-        ? err.message
-        : "Cannot reach backend. The service may be waking up from sleep.",
+      err instanceof Error && err.name !== "AbortError"
+        ? `Cannot reach backend (${err.message}). The Hugging Face Space may be waking up from sleep (~20–45s).`
+        : "Backend request timed out while waking up from free-tier sleep (~20–45s). Please retry.",
       503
     );
   }
 }
 
 export const api = {
-  getHealth: () => fetchWithRetry<import("./types").SystemHealthData>("/health"),
+  getHealth: () => fetchWithRetry<import("./types").SystemHealthData>("/health", {}, 2, 2000),
   getFilters: () => fetchWithRetry<Record<string, unknown>>("/api/v1/filters"),
   getOverview: (params = "") =>
     fetchWithRetry<import("./types").OverviewBundle>(`/api/v1/overview${params ? `?${params}` : ""}`),

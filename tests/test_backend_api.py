@@ -8,6 +8,17 @@ from backend.main import app
 client = TestClient(app)
 
 
+def test_root_and_vercel_cors_headers():
+    """Verify root probe and CORS headers allow *.vercel.app origins safely."""
+    root_res = client.get("/")
+    assert root_res.status_code == 200
+    assert root_res.json()["status"] == "ok"
+
+    cors_res = client.get("/health", headers={"Origin": "https://smartbi-demo.vercel.app"})
+    assert cors_res.status_code == 200
+    assert cors_res.headers.get("access-control-allow-origin") == "https://smartbi-demo.vercel.app"
+
+
 def test_health_check_endpoint():
     """Verify /health returns 200 with component statuses and no secrets."""
     response = client.get("/health")
